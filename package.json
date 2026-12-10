@@ -2,7 +2,7 @@
   "name": "CoDev",
   "version": "1.0.0",
   "description": "",
-  "main": "main.js",
+  "main": "frontend/main.js",
   "scripts": {
     "start": "electron .",
     "dev": "vite"

@@ -20,6 +20,7 @@ function createWindow() {
 
   // Display the React development server
   mainWindow.loadURL('http://localhost:5173/');
+  mainWindow.webContents.openDevTools();
 
   // open developer tools so i can inspect the page
   mainWindow.webContents.openDevTools();

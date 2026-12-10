@@ -1,35 +1,68 @@
+import { useEffect, useRef, useState } from 'react';
+
 function App() {
+  const [message, setMessage] = useState('');
+  const [response, setResponse] = useState('');
+  const [connectionStatus, setConnectionStatus] = useState('Connecting...');
+  
+  const socketRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    const socket = new WebSocket('ws://localhost:8080/ws');
+
+    socketRef.current = socket;
+
+    socket.onopen = () => {
+      setConnectionStatus('Connected');
+      console.log('Connected to CoDev WebSocket!');
+    };
+
+    socket.onmessage = (event) => {
+      setResponse(event.data);
+    };
+
+    socket.onerror = () => {
+      setConnectionStatus('Connection error');
+    };
+
+    socket.onclose = () => {
+      setConnectionStatus('Disconnected');
+    };
+
+    return () => {
+      socket.close();
+    };
+  }, []);
+
+  const sendMessage = () => {
+    if (socketRef.current?.readyState === WebSocket.OPEN && message.trim()) {
+      socketRef.current.send(message);
+      setMessage('');
+    }
+  };
+
   return (
-    <div>
-      <header>
-        <h1>CoDev</h1>
-        <p>Collaborative Development Environment</p>
-      </header>
+    <div style={{ padding: '30px', fontFamily: 'Arial' }}>
+      <h1>CoDev</h1>
+      <h2>WebSocket Connection Test</h2>
 
-      <main>
-        <h2>Welcome to CoDev</h2>
+      <p>
+        Connection status: <strong>{connectionStatus}</strong>
+      </p>
 
-        <p>
-          A collaborative workspace where students can
-          work together on software development projects
-          in real time.
-        </p>
+      <input
+        type="text"
+        value={message}
+        onChange={(event) => setMessage(event.target.value)}
+        placeholder="Enter a message..."
+      />
 
-        <section>
-          <h3>What is coming?</h3>
+      <button onClick={sendMessage}>
+        Send Message
+      </button>
 
-          <ul>
-            <li>Create and manage projects</li>
-            <li>Collaborate with other students</li>
-            <li>Edit code together in real time</li>
-            <li>Communicate with project members</li>
-          </ul>
-        </section>
-
-        <p>
-          Your collaborative development journey starts here.
-        </p>
-      </main>
+      <h3>Backend response:</h3>
+      <p>{response || 'No messages received yet.'}</p>
     </div>
   );
 }
